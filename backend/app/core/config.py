@@ -9,6 +9,11 @@ load_dotenv()
 DEFAULT_ALLOWED_UPLOAD_EXTENSIONS = frozenset({".pdf", ".txt", ".md"})
 DEFAULT_CHUNK_SIZE = 300
 DEFAULT_CHUNK_OVERLAP = 75
+DEFAULT_CORS_ORIGINS = (
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "https://ask-uniadvisor.vercel.app",
+)
 DEFAULT_DEPARTMENT = "Computer Science"
 DEFAULT_EMBEDDING_DIMENSIONS = 384
 DEFAULT_EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
@@ -111,9 +116,12 @@ class Settings:
             "COURSECOMPASS_GROQ_REASONING_EFFORT",
             DEFAULT_GROQ_REASONING_EFFORT,
         )
-        self.cors_origins = parse_csv(
+        configured_cors_origins = parse_csv(
             getenv_alias("BACKEND_CORS_ORIGINS", "COURSECOMPASS_CORS_ORIGINS"),
-            ("http://localhost:3000", "http://127.0.0.1:3000"),
+            (),
+        )
+        self.cors_origins = tuple(
+            dict.fromkeys((*DEFAULT_CORS_ORIGINS, *configured_cors_origins))
         )
 
 

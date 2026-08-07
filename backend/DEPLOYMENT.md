@@ -137,6 +137,10 @@ Set `BACKEND_CORS_ORIGINS` to a comma-separated allowlist:
 BACKEND_CORS_ORIGINS=http://localhost:3000,https://your-frontend-domain.vercel.app
 ```
 
+The production frontend origin `https://ask-uniadvisor.vercel.app` is included in the
+application's safe default allowlist. `BACKEND_CORS_ORIGINS` adds any other exact origins
+needed for preview or alternate deployments.
+
 Do not use unrestricted `*` in production unless temporarily debugging.
 
 See `frontend/DEPLOYMENT.md` for the Vercel frontend setup. After Vercel assigns the production domain, add that exact origin here and restart or redeploy the backend if needed.
