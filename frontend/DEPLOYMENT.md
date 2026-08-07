@@ -46,13 +46,16 @@ POST /rag/search
 POST /rag/ask
 ```
 
-Student View also uses `NEXT_PUBLIC_API_BASE_URL` for:
+Student View sends requests to the same-origin Vercel route:
 
 ```text
-POST /rag/ask
+POST /api/student/ask
 ```
 
-The legacy same-origin route `POST /api/student/ask` may remain for backwards compatibility, but runtime Student View UI should not call it. Long Student Ask requests should go directly from the browser to the Render backend `/rag/ask` endpoint to avoid Vercel function timeouts. The frontend does not call Supabase or Groq directly.
+That server route forwards the request to the Render backend `POST /rag/ask`. This avoids
+browser CORS failures and keeps technical source IDs out of the student response. The route
+allows up to 60 seconds for deployments whose Vercel plan supports that duration. The
+frontend does not call Supabase or Groq directly.
 
 ## Routes
 
@@ -97,7 +100,7 @@ After Vercel deployment:
 11. Verify sources appear.
 12. Ask a high-impact graduation question.
 13. Verify safe refusal or advisor guidance.
-14. From `/student`, ask a question and confirm the browser Network tab shows `https://your-render-backend-url.onrender.com/rag/ask`, not `https://your-vercel-domain/api/student/ask`.
+14. From `/student`, ask a question and confirm the browser Network tab shows `https://your-vercel-domain/api/student/ask`.
 
 Expected:
 

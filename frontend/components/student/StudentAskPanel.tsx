@@ -5,15 +5,11 @@ import { FormEvent, useRef, useState } from "react";
 import { StudentChatThread } from "@/components/student/StudentChatThread";
 import { StudentPromptStarters } from "@/components/student/StudentPromptStarters";
 import { Button } from "@/components/ui/button";
-import { askRag } from "@/lib/api";
+import { askStudentRag } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import type {
   ApiError,
-  RagAnswerSource,
-  RagAskResponse,
   StudentChatMessage,
-  StudentRagAnswerSource,
-  StudentRagAskResponse,
 } from "@/lib/types";
 
 const DEFAULT_TOP_K = 5;
@@ -93,7 +89,7 @@ export function StudentAskPanel() {
     setIsAsking(true);
 
     try {
-      const response = await askRag({
+      const safeAnswer = await askStudentRag({
         question: trimmedQuestion,
         filters: {
           department: "Computer Science",
@@ -101,7 +97,6 @@ export function StudentAskPanel() {
         },
         top_k: DEFAULT_TOP_K,
       });
-      const safeAnswer = stripTechnicalSourceIds(response);
 
       setMessages((current) =>
         current.map((message) =>
@@ -211,20 +206,6 @@ export function StudentAskPanel() {
       </div>
     </section>
   );
-}
-
-function stripTechnicalSourceIds(response: RagAskResponse): StudentRagAskResponse {
-  return {
-    ...response,
-    sources: response.sources.map(stripSourceTechnicalIds),
-  };
-}
-
-function stripSourceTechnicalIds(source: RagAnswerSource): StudentRagAnswerSource {
-  const safeSource: Partial<RagAnswerSource> = { ...source };
-  delete safeSource.chunk_id;
-  delete safeSource.document_id;
-  return safeSource as StudentRagAnswerSource;
 }
 
 function createMessageId() {
