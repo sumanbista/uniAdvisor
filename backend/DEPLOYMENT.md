@@ -15,13 +15,7 @@ Start command: uvicorn backend.app.main:app --host 0.0.0.0 --port $PORT
 Health check path: /health
 ```
 
-If Render is configured with `backend/` as the root directory instead, use:
-
-```text
-Build command: pip install -r requirements.txt
-Start command: uvicorn app.main:app --host 0.0.0.0 --port $PORT
-Health check path: /health
-```
+Backend imports use the `backend.app` package. Keep the repository root on the Python import path. Review the [release criteria](../docs/ROADMAP.md) before public access.
 
 The repo contains both `backend/` and `frontend/`, so the Render build should prefer `backend/requirements.txt` instead of relying on `pip install -e .` from the repo root.
 
@@ -163,14 +157,14 @@ Do not run migrations automatically on every backend startup unless that is inte
 
 ## Backend Smoke Test
 
-After deployment:
+Use an authorized test environment and synthetic materials.
 
 1. `GET /health` returns `{"status":"ok"}`.
 2. `POST /documents/upload` with a small `.txt` succeeds.
 3. The uploaded file appears in Supabase Storage under `uploads/`.
-4. `POST /documents/{document_id}/extract` succeeds.
+4. `POST /documents/{document_id}/process` succeeds and returns a positive passage count.
 5. Extracted text appears in Supabase Storage under `extracted/`.
-6. `POST /documents/{document_id}/chunk` succeeds and stores chunks in Supabase Postgres.
+6. Confirm chunks in Supabase Postgres. To check advanced actions, run `/extract` then `/chunk` on a separate synthetic document.
 7. `POST /rag/search` with a known phrase returns real chunks.
 8. `POST /rag/ask` with a known question returns a grounded answer and sources.
 9. `POST /rag/ask` with a high-impact graduation question returns safe refusal or advisor guidance.

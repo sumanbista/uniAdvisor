@@ -1,4 +1,13 @@
-docs/
+# Keep local Phase 1 notes private. Track the shared handbook and decisions.
+/docs/*
+!/docs/PROJECT.md
+!/docs/ROADMAP.md
+!/docs/ARCHITECTURE.md
+!/docs/RAG.md
+!/docs/TESTING.md
+!/docs/decisions/
+/docs/decisions/*
+!/docs/decisions/*.md
 backend/storage/
 
 .pytest_cache/

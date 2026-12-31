@@ -1,8 +1,8 @@
 # uniAdvisor Backend
 
-uniAdvisor is a production-style academic advising RAG system.
+uniAdvisor is a Computer Science advising prototype. Use synthetic or public demo materials only. See [project boundaries](../docs/PROJECT.md) and [architecture](../docs/ARCHITECTURE.md).
 
-The goal of the project is to help students and advisors ask questions about academic documents such as course catalogs, four-year plans, major checksheets, degree audits, and degree requirement documents.
+The goal of the project is to help students and advisors ask questions about academic documents such as course catalogs, four-year plans, major checksheets and degree requirement documents.
 
 Phase 1 focuses on the RAG foundation for uploaded Computer Science advising documents and now includes a local Advisor Console and Student View in the frontend.
 
@@ -270,6 +270,7 @@ Stores optional feedback on generated answers.
 
 ```http
 POST /documents/upload
+POST /documents/{document_id}/process
 POST /documents/{document_id}/extract
 POST /documents/{document_id}/chunk
 ```
@@ -323,6 +324,8 @@ program = Computer Science
 ```
 
 ---
+
+For the standard workflow, call `POST /documents/{document_id}/process` once and proceed to step 4. Steps 2 and 3 are the manual alternative.
 
 ### 2. Extract text
 
@@ -384,36 +387,11 @@ Example request:
 }
 ```
 
-The response includes:
+The response includes the question, answer, confidence category, numerical match score, refusal flag, source references and advisor note. The query log is stored separately.
 
-* grounded answer
-* confidence
-* refusal status
-* source references
-* advisor note
-* query log entry
+## Grounding and safety behavior
 
----
-
-## Grounding and Safety Behavior
-
-uniAdvisor is designed to avoid unsupported academic claims.
-
-The system refuses or qualifies answers when:
-
-* No relevant chunks are found
-* Retrieved chunks are weak or empty
-* The question asks for official graduation eligibility
-* The question asks for personalized degree-audit decisions
-* The answer cannot be supported by uploaded documents
-
-Example refused behavior:
-
-```text
-I cannot determine graduation eligibility from the uploaded documents alone. I can explain the listed Computer Science requirements, but official degree progress requires advisor or registrar review.
-```
-
----
+The backend checks selected high-impact phrases and evidence scores. Generated citations and claim support are not validated. See [retrieval rules and limitations](../docs/RAG.md) for the exact behavior.
 
 ## Environment Variables
 
@@ -499,124 +477,6 @@ No frontend Supabase configuration is required for this phase.
 
 ---
 
-## Running Locally
+## Running locally
 
-Install dependencies:
-
-```bash
-.venv/bin/python -m pip install -e '.[dev]'
-```
-
-Run database migrations:
-
-```bash
-.venv/bin/python -m alembic upgrade head
-```
-
-Start the API:
-
-```bash
-.venv/bin/python -m uvicorn backend.app.main:app --reload
-```
-
-API docs should be available at:
-
-```text
-http://localhost:8000/docs
-```
-
-For Render deployment, see `backend/DEPLOYMENT.md`.
-
-Recommended Render settings from the repo root:
-
-```text
-Build command: pip install -r backend/requirements.txt
-Start command: uvicorn backend.app.main:app --host 0.0.0.0 --port $PORT
-Health check path: /health
-```
-
----
-
-## Running Tests
-
-Run all tests:
-
-```bash
-.venv/bin/python -m pytest
-```
-
-Compile backend code:
-
-```bash
-.venv/bin/python -m compileall backend
-```
-
-Expected validation after Phase 1 hardening:
-
-```text
-pytest passes
-compileall backend passes
-```
-
-Some tests may skip if the real local embedding model is unavailable. Unit and workflow tests use overrides so they do not require a live Groq key, Gemini key, Hugging Face key, or external network access.
-
----
-
-## Phase 1 Test Coverage
-
-The backend includes tests for:
-
-* Data model schema
-* Document upload
-* Text extraction
-* Chunking and embeddings
-* RAG search
-* Grounded answer generation
-* Refusal behavior
-* RAG query logging
-* Full Phase 1 workflow
-
-The full workflow test covers:
-
-```text
-upload
-→ extract
-→ chunk
-→ search
-→ ask
-→ verify sources
-→ verify rag_queries log
-```
-
----
-
-## Current Development Status
-
-Completed Phase 1 milestones:
-
-* Data model foundation
-* Document upload and text extraction
-* Chunking and embedding pipeline
-* RAG search
-* Grounded answer generation
-* Backend-derived confidence score
-* Advisor Console and Student View integration
-* Phase 1 hardening and code quality pass
-
-Future backend phases may include:
-
-* Course lookup tools
-* Prerequisite checker
-* Degree requirement checker
-* Student profile support
-* Semester planner
-* Multi-tool advising agent
-* Advisor review workflow
-
----
-
-## Design Principle
-
-Build reliable retrieval before adding autonomy.
-
-uniAdvisor Phase 1 intentionally focuses on grounded document understanding before adding tools, agents, or personalized academic planning.
+Follow the [root setup](../README.md) from the repository root. Use the generated [API reference](http://localhost:8000/docs) for request schemas, the [test guide](../docs/TESTING.md) for validation and the [Render runbook](DEPLOYMENT.md) for deployment. Future changes are tracked in the [roadmap](../docs/ROADMAP.md).
