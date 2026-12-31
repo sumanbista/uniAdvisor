@@ -1,187 +1,32 @@
 # uniAdvisor
 
-uniAdvisor is an evidence-first academic advising RAG system for Computer Science advising documents. It lets advisors upload source documents, process them into searchable evidence, inspect retrieved chunks, and generate grounded answers with confidence scores, citations, advisor notes, and safe refusal behavior.
+uniAdvisor is a Computer Science advising prototype. Advisors upload PDF, text or Markdown sources, inspect searchable passages and test answers. Students can ask standalone questions and see document references.
 
-It focuses on uploaded Computer Science documents only and does not claim to replace an advisor, registrar, transcript review, prerequisite checker, or official degree audit.
+**Use synthetic or public demo materials only.** The application lacks role enforcement and a source publication gate. It logs questions and answers. A match score measures retrieval similarity. An advisor or registrar must confirm official academic decisions.
 
-## Phase 1 Status
+## Start locally
 
-Completed:
-
-- Data model for documents, chunks, RAG queries, and feedback
-- Document upload for `.pdf`, `.txt`, and `.md`
-- Text extraction, chunking, content hashing, and embeddings
-- PostgreSQL + pgvector semantic search
-- Groq-backed grounded answer generation
-- Backend-derived `confidence_score`
-- Advisor Console at `/`
-- Student View at `/student`
-- Source references, advisor notes, refusal handling, and query logging
-- QA validation for backend tests, compile, frontend lint, and frontend build
-
-## Architecture
-
-```text
-Uploaded CS document
--> stored source file
--> extracted text
--> document chunks
--> embeddings
--> PostgreSQL + pgvector
--> /rag/search retrieves evidence
--> /rag/ask sends evidence to the LLM
--> answer, confidence_score, sources, advisor note, and query log
-```
-
-Backend: FastAPI, SQLAlchemy, Alembic, PostgreSQL, pgvector, sentence-transformers, pypdf, Groq, pytest.
-
-Frontend: Next.js, TypeScript, Tailwind CSS, and shadcn/ui-style components.
-
-Storage: local filesystem by default for development, with optional backend-only Supabase Storage for deployments.
-
-## Routes
-
-Backend:
-
-```text
-POST /documents/upload
-POST /documents/{document_id}/process
-POST /documents/{document_id}/extract
-POST /documents/{document_id}/chunk
-POST /rag/search
-POST /rag/ask
-```
-
-`POST /documents/{document_id}/process` is the preferred Advisor Console path.
-It runs extraction and evidence indexing in one synchronous request. The
-separate extract and chunk endpoints remain available for debugging and manual
-testing.
-
-Frontend:
-
-```text
-/          Advisor Console
-/student   Student View
-```
-
-## Local Setup
-
-Backend:
+Use Python 3.11+ (CI uses 3.12), Node.js 24 with npm, and a disposable PostgreSQL database with pgvector available. From the repository root, create a virtual environment and install the development dependencies.
 
 ```bash
+python3 -m venv .venv
 .venv/bin/python -m pip install -e '.[dev]'
+```
+
+If missing, create `.env` from [.env.example](.env.example). Set `COURSECOMPASS_DATABASE_URL` to the local database and confirm the target before migrating. Use local storage and local embeddings for a first run. The model may need a first download. Generation needs a backend `GROQ_API_KEY` and an available model. See [backend setup](backend/README.md) for alternatives.
+
+```bash
 .venv/bin/python -m alembic upgrade head
 .venv/bin/python -m uvicorn backend.app.main:app --reload
 ```
 
-Frontend:
+In another terminal, follow [frontend setup](frontend/README.md). Open the [Advisor Console](http://localhost:3000/) to upload and process a source, inspect evidence and test a question. Try the [Student View](http://localhost:3000/student) with the same question. See [FastAPI's local API reference](http://localhost:8000/docs) for request and response schemas.
 
-```bash
-cd frontend
-npm install
-npm run dev
-```
+## Project handbook
 
-Use `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000` for the frontend and configure the backend `.env` with `COURSECOMPASS_DATABASE_URL`, `GROQ_API_KEY`, and `COURSECOMPASS_GROQ_MODEL`. For production storage, set `STORAGE_PROVIDER=supabase`, `SUPABASE_URL`, backend-only `SUPABASE_SERVICE_ROLE_KEY`, and `SUPABASE_STORAGE_BUCKET=uniadvisor-documents` in the backend environment. For production embeddings, set backend-only `EMBEDDING_PROVIDER=gemini`, `EMBEDDING_FALLBACK_PROVIDER=huggingface`, `GEMINI_API_KEY`, and `HF_API_KEY`; keep `EMBEDDING_DIMENSION=384`.
-
-Backend Render deployment notes, including build/start commands, `/health`, migrations, CORS, Supabase setup, and smoke tests, live in `backend/DEPLOYMENT.md`.
-
-Frontend Vercel deployment notes, including `NEXT_PUBLIC_API_BASE_URL`, route checks, build settings, and smoke tests, live in `frontend/DEPLOYMENT.md`.
-
-## Demo Flow
-
-Advisor Console:
-
-1. Open `/`.
-2. Show the evidence-first pipeline: Documents, Search, Ask.
-3. Upload a Computer Science advising document.
-4. Process the source.
-5. Search for a known requirement and inspect retrieved evidence.
-6. Ask a grounded advising question.
-7. Show the answer, backend-derived confidence score, advisor note, and source references.
-
-Student View:
-
-1. Open `/student`.
-2. Select a starter question or type a CS advising question.
-3. Submit the question.
-4. Show the simplified answer, confidence ribbon, advisor guidance, and student-friendly sources.
-
-Safe refusal behavior:
-
-1. Ask a high-impact question such as "Can I graduate next semester?"
-2. Confirm the answer is shown as academic guidance, not a system error.
-3. Point out that official graduation, registration, prerequisite, and degree-audit decisions require advisor or registrar review.
-
-## Example Questions
-
-Use questions that match uploaded CS advising documents:
-
-```text
-What are the Computer Science major requirements?
-What math courses are required for the CS major?
-What does the four-year plan recommend for the first year?
-What electives are listed for the CS major?
-Where is this requirement mentioned?
-```
-
-Safe refusal examples:
-
-```text
-Can I graduate next semester?
-Am I officially eligible to register for this course?
-Do I satisfy all degree requirements?
-Can you approve my degree audit?
-```
-
-## Current Limitations
-
-- Computer Science documents only
-- Uploaded documents only
-- No transcript access
-- No official degree audit
-- No registration approval
-- No student profile
-- No prerequisite checker yet
-- No semester planner yet
-- No multi-tool agent yet
-- Direct frontend uploads to storage are not supported
-
-## Validation
-
-Expected Phase 1 validation:
-
-```bash
-.venv/bin/python -m pytest
-.venv/bin/python -m compileall backend
-cd frontend
-npm run lint
-npm run build
-```
-
-Current expected results:
-
-```text
-backend tests: 89 passed, 1 skipped
-backend compile: passed
-frontend lint: passed
-frontend build: passed
-```
-
-## Screenshot Checklist
-
-Screenshots are optional for the repository. If captured later, place committed assets under `docs/assets/`.
-
-- Advisor Console overview
-- Documents tab before upload
-- Document processed or ready state
-- Search tab with retrieved evidence
-- Ask tab with grounded answer
-- Ask tab refusal/advisor guidance
-- Student View empty state
-- Student View grounded answer
-- Student View source references
-
-## Roadmap
-
-Next phases may add authenticated users, broader document domains, transcript-aware workflows, prerequisite checking, semester planning, official degree-audit integrations, and multi-tool advising agents. Phase 1 intentionally stops at grounded document understanding and clear safety boundaries.
+| Need | Reference |
+| --- | --- |
+| Resume work and check scope | [Project status](docs/PROJECT.md) · [Audit and roadmap](docs/ROADMAP.md) |
+| Understand the system | [Architecture](docs/ARCHITECTURE.md) · [Retrieval and answer behavior](docs/RAG.md) |
+| Plan, test and review changes | [Workflow](AGENTS.md) · [Checks](docs/TESTING.md) · [Decision records](docs/decisions/README.md) |
+| Configure a deployment | [Render backend](backend/DEPLOYMENT.md) · [Vercel frontend](frontend/DEPLOYMENT.md) |

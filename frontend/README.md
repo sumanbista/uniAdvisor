@@ -1,123 +1,23 @@
-# uniAdvisor Frontend
+# uniAdvisor frontend
 
-Phase 1 evidence-first frontend for the Computer Science advising knowledge-base demo.
+Next.js, TypeScript and Tailwind CSS with Radix-based UI components. Use Node.js 24 to match CI.
 
-## Stack
+## Local development
 
-Next.js, TypeScript, Tailwind CSS, and shadcn/ui.
-
-## Setup
+From `frontend/` in a clean checkout:
 
 ```bash
-npm install
-cp .env.example .env.local
-```
-
-Required environment variable:
-
-```bash
-NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
-```
-
-For Vercel, set `NEXT_PUBLIC_API_BASE_URL` to the deployed Render backend URL, for example:
-
-```bash
-NEXT_PUBLIC_API_BASE_URL=https://your-render-backend-url.onrender.com
-```
-
-Do not put Supabase service role keys, Groq API keys, database URLs, or other backend-only secrets in Vercel frontend environment variables.
-
-## Development
-
-```bash
+npm ci
+test -f .env.local || cp .env.example .env.local
 npm run dev
 ```
 
-## Validation
+Set `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000` in `.env.local` for the [local backend](../backend/README.md). This is a public URL. Keep provider credentials, service role keys and database URLs out of the frontend.
 
-```bash
-npm run lint
-npm run build
-```
+## Routes
 
-## Vercel Deployment
+- **Advisor Console** at `/` calls FastAPI directly. Use Advising Sources → Process Source → Indexed Evidence → Advisor Sandbox. Advanced source actions still offer separate extraction and indexing. The current source and workflow progress are session UI state.
+- **Student View** at `/student` uses `askStudentRag()` to send questions to `/api/student/ask`. The Next.js server forwards to `/rag/ask` and removes source document and chunk IDs. Each question stands alone, with CS department and program filters and five results by default. The backend logs queries.
+- Selecting a starter fills the composer. Submission sends the question. A match ribbon measures retrieval similarity. See [answer limitations](../docs/RAG.md).
 
-See `frontend/DEPLOYMENT.md` for the deployment checklist.
-
-Recommended Vercel settings:
-
-```text
-Framework Preset: Next.js
-Root Directory: frontend
-Install Command: npm install
-Build Command: npm run build
-Output Directory: leave default / auto-detected
-```
-
-After the Vercel domain is known, add it to the backend Render `BACKEND_CORS_ORIGINS` allowlist.
-
-The Phase 1 UI is being built incrementally as an advisor-facing knowledge-base
-workspace. It currently supports advising source upload, manual text
-processing, indexed evidence verification, grounded answer
-review, source references, and shared frontend API types.
-
-Routes:
-
-```text
-/          Advisor Console knowledge-base workspace
-/student   Student-facing conversational advising assistant
-```
-
-The Advisor Console lets advisors use Indexed Evidence and Advisor Sandbox
-against sources already indexed in the backend. After upload, the primary
-document action is Process Source, which calls
-`POST /documents/{document_id}/process`. Separate Prepare Text and Index
-Evidence actions remain available as advanced/debug controls.
-
-The `/student` route is a frontend-only conversation thread that uses the same
-live `/rag/ask` backend path as the advisor ask panel. Prompt starters only fill
-the composer; submitting calls `askRag()` with the default Computer Science
-filters and `top_k = 5`.
-
-## Demo Flow
-
-Advisor Console:
-
-1. Open `/`.
-2. Upload a Computer Science advising document.
-3. Process the source.
-4. Verify indexed evidence for a known requirement.
-5. Test a grounded answer and review the confidence ribbon, advisor note, and source references.
-6. Ask a high-impact question and confirm it appears as safe academic guidance rather than a system error.
-
-Student View:
-
-1. Open `/student`.
-2. Choose a starter question or type a CS advising question.
-3. Submit the question.
-4. Confirm the student message and assistant loading message appear in the thread.
-5. Review the answer, backend-derived confidence score, advisor guidance, and student-friendly sources.
-6. Ask a follow-up and confirm it appears as a new frontend-only conversation turn.
-
-Example grounded questions:
-
-```text
-What are the Computer Science major requirements?
-What math courses are required for the CS major?
-What does the four-year plan recommend for the first year?
-What electives are listed for the CS major?
-```
-
-Safe refusal examples:
-
-```text
-Can I graduate next semester?
-Am I officially eligible to register for this course?
-Do I satisfy all degree requirements?
-```
-
-## Current Limitations
-
-The frontend presents Phase 1 as a document-grounded demo only: Computer
-Science documents, uploaded sources, no transcript access, no official degree
-audit, no prerequisite checker, no semester planner, and no multi-tool agent.
+See [testing and demo checks](../docs/TESTING.md) and [Vercel configuration](DEPLOYMENT.md).

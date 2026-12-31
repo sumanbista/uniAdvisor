@@ -9,7 +9,7 @@ Use these Vercel settings:
 ```text
 Framework Preset: Next.js
 Root Directory: frontend
-Install Command: npm install
+Install Command: npm ci
 Build Command: npm run build
 Output Directory: leave default / auto-detected
 ```
@@ -40,6 +40,7 @@ Advisor Console browser calls use `NEXT_PUBLIC_API_BASE_URL` for:
 
 ```text
 POST /documents/upload
+POST /documents/{document_id}/process
 POST /documents/{document_id}/extract
 POST /documents/{document_id}/chunk
 POST /rag/search
@@ -85,7 +86,7 @@ Restart or redeploy the backend if Render does not apply the environment change 
 
 ## Frontend Smoke Test
 
-After Vercel deployment:
+Use an authorized test environment and synthetic materials. Review the [release criteria](../docs/ROADMAP.md) before public access.
 
 1. Open `/`.
 2. Open `/student`.
@@ -93,8 +94,8 @@ After Vercel deployment:
 4. Refresh `/student` and confirm it does not 404.
 5. Confirm the backend `/health` URL works separately.
 6. Upload a small `.txt` document from Advisor Console.
-7. Extract the document.
-8. Chunk the document.
+7. Use Process Source.
+8. Check the passage count. Test the separate advanced actions on another synthetic source if relevant.
 9. Search a known phrase.
 10. Ask a known grounded question.
 11. Verify sources appear.
